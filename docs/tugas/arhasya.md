@@ -370,6 +370,13 @@ Bagian ini belum berisi hasil run. Setelah mengerjakan task, isi tabel dengan ha
 | M13 F-M2 backup | b26a35c | sudo systemctl start loglab-monitor-backup.service | unit selesai sukses dan backup terbarui | Result=success, ExecMainStatus=0; daily.sqlite3 terbarui 11:37 | Lulus |
 | M13 F-M2 restore drill | b26a35c | sudo -u loglab-svc env PYTHONPATH=src .venv/bin/python deployment/monitor/restore_drill.py, log m13-arhasya-fm2.log | HASIL: LULUS | integrity_check ok; foreign_key_check bersih; sequence ganda 0; monitor_events 118, snapshots 118, analysis_results 354 sama dengan backup; HASIL: LULUS, EXIT=0 | Lulus |
 | M13 make check-contract | b26a35c | make check-contract | kontrak PASS | PASS: contract 1.1.0 | Lulus |
+| M14 skrip dan tes SLO Monitor | 4278d4e | make test | 11 tes baru tests/test_slo_monitor.py dan seluruh tes lulus | Ran 257 tests, OK, skipped=1 (nft tidak tersedia); 257 = 251 tes repo + 6 tes lokal tests/test_demo_send.py yang tidak di-commit; 0 gagal | Lulus |
+| M14 uji beban 300 req @ 5 rps | 4278d4e | scripts/measure_monitor_slo.py --monitor-url https://172.16.202.1:8443 --count 300 --rps 5, keluaran CSV dan JSON di ~/loglab-evidence/ | 300 request selesai dan exit code 0 | EXIT=0; total 300, sukses 300, gagal 0; CSV 301 baris (header dan 300 request); jalur portproxy host menggantikan Nginx | Lulus |
+| M14 SLI-M1 dan SLI-M2 | 4278d4e | m14-monitor-load.json | SLI-M1 >= 99% dan SLI-M2 p95 <= 1000 ms | SLI-M1 100%; SLI-M2 p95 82.91 ms (p50 38.12 ms, maks 101.7 ms) | Lulus |
+| M14 SLI-M3 | 4278d4e | journalctl analysis_cycle, log m14-monitor-cycles.log | siklus analisis p95 <= 5000 ms | p95 83.69 ms dari 2 sampel (sampel kecil); log memuat 4 baris analysis_cycle | Lulus |
+| M14 RES-M1 peak RSS | 4278d4e | ps -o pid,rss,vsz,comm -u loglab-svc dan VmHWM dari /proc | RSS <= 768 MiB | RSS 56012 KiB; VmHWM 56012 kB (sekitar 54.7 MiB), sekitar 7 persen dari batas | Lulus |
+| M14 workbook Reliability-Evidence | 4278d4e | ~/loglab-evidence/m14_fill.py mengisi baris Arhasya (RUN-M01, SLI-M1..M3, RES-M1, IMP-M01) | sel milik Arhasya terisi dan baris Erna tidak diubah | SISA isi di baris Arhasya 0; empat baris Evaluation berstatus Lulus; IMP-M01 terisi (3 tindakan terukur) | Lulus |
+| M14 make check-contract | 4278d4e | make check-contract | kontrak PASS | PASS: contract 1.1.0 | Lulus |
 
 Sebelum meminta review akhir, pastikan file pada target repo tersedia, pemeriksaan peran lulus atau keterbatasannya tertulis, dan perubahan bersama telah direview. Daftar PR menunjukkan bagian yang ditulis sendiri dan bagian yang menggunakan ulang sumber lama.
 
